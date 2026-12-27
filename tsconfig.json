@@ -1,0 +1,41 @@
+{
+    "extends": "expo/tsconfig.base",
+    "compilerOptions": {
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "exactOptionalPropertyTypes": true,
+        "noImplicitOverride": true,
+        "noImplicitReturns": true,
+        "noFallthroughCasesInSwitch": true,
+        "noPropertyAccessFromIndexSignature": true,
+        "verbatimModuleSyntax": true,
+        "erasableSyntaxOnly": true,
+        "allowUnreachableCode": false,
+        "allowUnusedLabels": false,
+        "allowImportingTsExtensions": true,
+        "types": [
+            "node",
+            "jest"
+        ],
+        "paths": {
+            "@/*": [
+                "./*"
+            ]
+        }
+    },
+    "include": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mts",
+        "uniwind-types.d.ts",
+        "expo-env.d.ts"
+    ],
+    "exclude": [
+        "node_modules",
+        "dist",
+        "android",
+        "ios",
+        ".claude",
+        ".agents"
+    ]
+}

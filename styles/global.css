@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@import "uniwind";
+@import "./tokens.css";
+@source not "../.claude";
+@source not "../.agents";
+@source not "../node_modules";
+
+@theme inline {
+    --color-primary: var(--colors-primary);
+    --color-primary-dark: var(--colors-primary-dark);
+    --color-primary-light: var(--colors-primary-light);
+    --color-accent: var(--colors-accent);
+    --color-accent-dark: var(--colors-accent-dark);
+    --color-accent-light: var(--colors-accent-light);
+    --color-success: var(--colors-success);
+    --color-success-light: var(--colors-success-light);
+    --color-warning: var(--colors-warning);
+    --color-warning-light: var(--colors-warning-light);
+    --color-error: var(--colors-error);
+    --color-error-light: var(--colors-error-light);
+    --color-info: var(--colors-info);
+    --color-info-light: var(--colors-info-light);
+    --color-background: var(--colors-background);
+    --color-background-alt: var(--colors-background-alt);
+    --color-background-muted: var(--colors-background-muted);
+    --color-text: var(--colors-text);
+    --color-text-secondary: var(--colors-text-secondary);
+    --color-text-muted: var(--colors-text-muted);
+    --color-text-inverse: var(--colors-text-inverse);
+    --color-border: var(--colors-border);
+    --color-border-light: var(--colors-border-light);
+    --color-wash-active: var(--colors-wash-active);
+    --color-overlay: var(--colors-overlay);
+    --color-focus: var(--colors-focus);
+
+    --text-h1: var(--font-sizes-h1);
+    --text-h1--line-height: var(--line-heights-h1);
+    --text-h1--font-weight: var(--font-weights-h1);
+    --text-h2: var(--font-sizes-h2);
+    --text-h2--line-height: var(--line-heights-h2);
+    --text-h2--font-weight: var(--font-weights-h2);
+    --text-h3: var(--font-sizes-h3);
+    --text-h3--line-height: var(--line-heights-h3);
+    --text-h3--font-weight: var(--font-weights-h3);
+    --text-ui-base: var(--font-sizes-base);
+    --text-ui-base--line-height: var(--line-heights-base);
+    --text-ui-base--font-weight: var(--font-weights-base);
+    --text-ui-sm: var(--font-sizes-sm);
+    --text-ui-sm--line-height: var(--line-heights-sm);
+    --text-ui-sm--font-weight: var(--font-weights-sm);
+    --text-label: var(--font-sizes-label);
+    --text-label--line-height: var(--line-heights-label);
+    --text-label--font-weight: var(--font-weights-label);
+    --text-caption: var(--font-sizes-caption);
+    --text-caption--line-height: var(--line-heights-caption);
+    --text-caption--font-weight: var(--font-weights-caption);
+
+    --spacing: var(--spacing-unit);
+    --spacing-touch-min: var(--sizes-touch-min);
+    --spacing-control-md: var(--sizes-control-md);
+
+    --gap-xs: var(--gaps-xs);
+    --gap-sm: var(--gaps-sm);
+    --gap-md: var(--gaps-md);
+    --gap-lg: var(--gaps-lg);
+
+    --padding-xs: var(--paddings-xs);
+    --padding-sm: var(--paddings-sm);
+    --padding-md: var(--paddings-md);
+    --padding-lg: var(--paddings-lg);
+
+    --radius-sm: var(--radii-sm);
+    --radius-md: var(--radii-md);
+    --radius-full: var(--radii-full);
+
+    --opacity-disabled: var(--opacities-disabled);
+}

@@ -1,0 +1,124 @@
+@layer theme {
+    :root {
+        @variant light {
+            --colors-primary: ;
+            --colors-primary-dark: ;
+            --colors-primary-light: ;
+
+            --colors-accent: ;
+            --colors-accent-dark: ;
+            --colors-accent-light: ;
+
+            --colors-success: ;
+            --colors-success-light: ;
+            --colors-warning: ;
+            --colors-warning-light: ;
+            --colors-error: ;
+            --colors-error-light: ;
+            --colors-info: ;
+            --colors-info-light: ;
+
+            --colors-background: ;
+            --colors-background-alt: ;
+            --colors-background-muted: ;
+
+            --colors-text: ;
+            --colors-text-secondary: ;
+            --colors-text-muted: ;
+            --colors-text-inverse: ;
+
+            --colors-border: ;
+            --colors-border-light: ;
+
+            --colors-wash-active: ;
+            --colors-overlay: ;
+            --colors-focus: ;
+        }
+
+        @variant dark {
+            --colors-primary: ;
+            --colors-primary-dark: ;
+            --colors-primary-light: ;
+
+            --colors-accent: ;
+            --colors-accent-dark: ;
+            --colors-accent-light: ;
+
+            --colors-success: ;
+            --colors-success-light: ;
+            --colors-warning: ;
+            --colors-warning-light: ;
+            --colors-error: ;
+            --colors-error-light: ;
+            --colors-info: ;
+            --colors-info-light: ;
+
+            --colors-background: ;
+            --colors-background-alt: ;
+            --colors-background-muted: ;
+
+            --colors-text: ;
+            --colors-text-secondary: ;
+            --colors-text-muted: ;
+            --colors-text-inverse: ;
+
+            --colors-border: ;
+            --colors-border-light: ;
+
+            --colors-wash-active: ;
+            --colors-overlay: ;
+            --colors-focus: ;
+        }
+    }
+}
+
+@theme {
+    --font-sizes-h1: 34px;
+    --line-heights-h1: 40px;
+    --font-weights-h1: 600;
+
+    --font-sizes-h2: 28px;
+    --line-heights-h2: 34px;
+    --font-weights-h2: 600;
+
+    --font-sizes-h3: 22px;
+    --line-heights-h3: 28px;
+    --font-weights-h3: 600;
+
+    --font-sizes-base: 16px;
+    --line-heights-base: 22px;
+    --font-weights-base: 400;
+
+    --font-sizes-sm: 14px;
+    --line-heights-sm: 20px;
+    --font-weights-sm: 400;
+
+    --font-sizes-label: 15px;
+    --line-heights-label: 20px;
+    --font-weights-label: 600;
+
+    --font-sizes-caption: 12px;
+    --line-heights-caption: 16px;
+    --font-weights-caption: 400;
+
+    --spacing-unit: 4px;
+
+    --gaps-xs: 4px;
+    --gaps-sm: 8px;
+    --gaps-md: 16px;
+    --gaps-lg: 24px;
+
+    --paddings-xs: 8px;
+    --paddings-sm: 12px;
+    --paddings-md: 16px;
+    --paddings-lg: 24px;
+
+    --sizes-touch-min: 48px;
+    --sizes-control-md: 48px;
+
+    --radii-sm: 12px;
+    --radii-md: 16px;
+    --radii-full: 9999px;
+
+    --opacities-disabled: 0.5;
+}

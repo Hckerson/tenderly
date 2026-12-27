@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main, development]
+  pull_request:
+
+env:
+  MAESTRO_VERSION: 2.14.0
+
+jobs:
+  checks:
+    name: lint · type-check · vitest · jest · export
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reject files over 1 MB
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          range=HEAD
+          git cat-file -e "$base^{commit}" 2>/dev/null && range="$base..HEAD"
+          large=$(git rev-list --objects $range | git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' | awk '$1 == "blob" && $2 > 1048576')
+          if [ -n "$large" ]; then echo "$large"; exit 1; fi
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm type-check
+      - name: Stack drift
+        run: pnpm exec vitest run tools/stack
+      - run: pnpm test:unit
+      - run: pnpm test:native
+      - name: Build check (expo export)
+        run: pnpm build
+
+  maestro:
+    name: maestro on an Android emulator
+    runs-on: ubuntu-latest
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: pnpm install --frozen-lockfile
+      - name: Generate the Android project
+        run: pnpm exec expo prebuild --platform android --no-install
+      - name: Build a release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run flows
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          script: |
+            adb install android/app/build/outputs/apk/release/app-release.apk
+            maestro test .maestro --format junit --output maestro-report.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: maestro-report
+          path: maestro-report.xml

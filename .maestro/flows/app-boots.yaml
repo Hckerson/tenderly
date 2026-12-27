@@ -1,0 +1,7 @@
+appId: com.hckerson.tenderly
+name: App boots to the bare root route
+---
+- launchApp:
+      clearState: true
+- assertVisible:
+      id: "app-root"

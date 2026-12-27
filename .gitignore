@@ -1,0 +1,47 @@
+# dependencies
+/node_modules
+
+# expo
+/.expo/
+/dist/
+/web-build/
+expo-env.d.ts
+
+# native projects (continuous native generation: android/ and ios/ come from app.config.ts)
+/android/
+/ios/
+
+# testing
+/coverage
+
+# misc
+.DS_Store
+*.pem
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files
+.env*
+!.env.example
+
+# typescript
+*.tsbuildinfo
+
+# maestro output
+/.maestro/out/
+
+# skills and generated agent ports stay local
+/.claude/
+/.agents/
+
+# editor state
+/.idea/
