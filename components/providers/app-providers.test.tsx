@@ -13,6 +13,18 @@ jest.mock("react-native-mmkv", () => ({
     }),
 }));
 
+jest.mock("expo-updates", () => ({
+    isEnabled: false,
+    useUpdates: () => ({ isUpdatePending: false }),
+    checkForUpdateAsync: jest.fn(),
+    fetchUpdateAsync: jest.fn(),
+    reloadAsync: jest.fn(),
+}));
+
+jest.mock("@/lib/storage/database", () => ({
+    database: () => Promise.resolve({}),
+}));
+
 describe("AppProviders", () => {
     it("mounts around the root route and restores the query cache", async () => {
         await render(
