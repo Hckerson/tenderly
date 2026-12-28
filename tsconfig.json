@@ -13,14 +13,9 @@
         "allowUnreachableCode": false,
         "allowUnusedLabels": false,
         "allowImportingTsExtensions": true,
-        "types": [
-            "node",
-            "jest"
-        ],
+        "types": ["node", "jest"],
         "paths": {
-            "@/*": [
-                "./*"
-            ]
+            "@/*": ["./*"]
         }
     },
     "include": [
@@ -28,14 +23,8 @@
         "**/*.tsx",
         "**/*.mts",
         "uniwind-types.d.ts",
-        "expo-env.d.ts"
+        "expo-env.d.ts",
+        ".expo/types/**/*.ts"
     ],
-    "exclude": [
-        "node_modules",
-        "dist",
-        "android",
-        "ios",
-        ".claude",
-        ".agents"
-    ]
+    "exclude": ["node_modules", "dist", "android", "ios", ".claude", ".agents"]
 }
