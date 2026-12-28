@@ -9,3 +9,4 @@ coverage/
 pnpm-lock.yaml
 uniwind-types.d.ts
 expo-env.d.ts
+lib/data/us-hospitals.json
