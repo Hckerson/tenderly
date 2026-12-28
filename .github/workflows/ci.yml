@@ -1,84 +1,101 @@
 name: CI
 
 on:
-  push:
-    branches: [master, main, development]
-  pull_request:
+    push:
+        branches: [master, main, development]
+    pull_request:
+
+permissions:
+    contents: read
 
 env:
-  MAESTRO_VERSION: 2.14.0
+    MAESTRO_VERSION: 2.14.0
+    KINGFISHER_VERSION: 2.25.0
 
 jobs:
-  checks:
-    name: lint · type-check · vitest · jest · export
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Reject files over 1 MB
-        run: |
-          base="${{ github.event.pull_request.base.sha || github.event.before }}"
-          range=HEAD
-          git cat-file -e "$base^{commit}" 2>/dev/null && range="$base..HEAD"
-          large=$(git rev-list --objects $range | git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' | awk '$1 == "blob" && $2 > 1048576')
-          if [ -n "$large" ]; then echo "$large"; exit 1; fi
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm type-check
-      - name: Stack drift
-        run: pnpm exec vitest run tools/stack
-      - run: pnpm test:unit
-      - run: pnpm test:native
-      - name: Build check (expo export)
-        run: pnpm build
+    checks:
+        name: lint · type-check · vitest · jest · export
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+              with:
+                  fetch-depth: 0
+            - name: Reject files over 1 MB
+              run: |
+                  base="${{ github.event.pull_request.base.sha || github.event.before }}"
+                  range=HEAD
+                  git cat-file -e "$base^{commit}" 2>/dev/null && range="$base..HEAD"
+                  large=$(git rev-list --objects $range | git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' | awk '$1 == "blob" && $2 > 1048576')
+                  if [ -n "$large" ]; then echo "$large"; exit 1; fi
+            - name: Install Kingfisher (attestation verified)
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release download "v$KINGFISHER_VERSION" -R mongodb/kingfisher -p kingfisher-linux-x64.tgz -D "$RUNNER_TEMP/kingfisher"
+                  gh attestation verify "$RUNNER_TEMP/kingfisher/kingfisher-linux-x64.tgz" --repo mongodb/kingfisher
+                  tar xzf "$RUNNER_TEMP/kingfisher/kingfisher-linux-x64.tgz" -C "$RUNNER_TEMP/kingfisher"
+            - name: Scan new commits for secrets
+              run: |
+                  base="${{ github.event.pull_request.base.sha || github.event.before }}"
+                  range=""
+                  git cat-file -e "$base^{commit}" 2>/dev/null && range="--since-commit $base --branch HEAD"
+                  "$RUNNER_TEMP/kingfisher/kingfisher" scan . --git-history full $range --no-validate --redact --no-update-check
+            - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: 24
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm lint
+            - run: pnpm type-check
+            - name: Stack drift
+              run: pnpm exec vitest run tools/stack
+            - run: pnpm test:unit
+            - run: pnpm test:native
+            - name: Build check (expo export)
+              run: pnpm build
 
-  maestro:
-    name: maestro on an Android emulator
-    runs-on: ubuntu-latest
-    needs: checks
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - run: pnpm install --frozen-lockfile
-      - name: Generate the Android project
-        run: pnpm exec expo prebuild --platform android --no-install
-      - name: Build a release APK
-        working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
-      - name: Install Maestro
-        run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Run flows
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          script: |
-            adb install android/app/build/outputs/apk/release/app-release.apk
-            maestro test .maestro --format junit --output maestro-report.xml
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: maestro-report
-          path: maestro-report.xml
+    maestro:
+        name: maestro on an Android emulator
+        runs-on: ubuntu-latest
+        needs: checks
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: 24
+                  cache: pnpm
+            - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+              with:
+                  distribution: temurin
+                  java-version: 17
+            - run: pnpm install --frozen-lockfile
+            - name: Generate the Android project
+              run: pnpm exec expo prebuild --platform android --no-install
+            - name: Build a release APK
+              working-directory: android
+              run: ./gradlew assembleRelease --no-daemon
+            - name: Install Maestro
+              run: |
+                  curl -fsSL "https://get.maestro.mobile.dev" | bash
+                  echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+            - name: Enable KVM
+              run: |
+                  echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+                  sudo udevadm control --reload-rules
+                  sudo udevadm trigger --name-match=kvm
+            - name: Run flows
+              uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+              with:
+                  api-level: 35
+                  arch: x86_64
+                  target: google_apis
+                  script: |
+                      adb install android/app/build/outputs/apk/release/app-release.apk
+                      maestro test .maestro --format junit --output maestro-report.xml
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              if: always()
+              with:
+                  name: maestro-report
+                  path: maestro-report.xml
