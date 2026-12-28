@@ -22,7 +22,12 @@ const HOOKS_OWNED_BY_REACT_HOOKS = [
 const TRANSPORT_MODULES = ["@/lib/api-client", "@/lib/sync/database"];
 const MAX_FILE_LINES = 200;
 
-const GENERATED = ["lib/contract/**", "uniwind-types.d.ts", "expo-env.d.ts"];
+const GENERATED = [
+    "lib/contract/**",
+    "lib/storage/migrations/**",
+    "uniwind-types.d.ts",
+    "expo-env.d.ts",
+];
 const CONFIG_FILES = ["*.config.js"];
 const VIEWS = ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}"];
 const SOURCE = [...VIEWS, "lib/**/*.{ts,tsx}"];
@@ -165,7 +170,7 @@ const STORAGE_BOUNDARY: RestrictedPattern = {
         "@op-engineering/op-sqlite",
     ],
     message:
-        "Storage goes through its boundary: @/lib/storage/kv (validated MMKV), @/lib/storage/secure (secrets) or PowerSync in @/lib/sync.",
+        "Storage goes through its boundary: @/lib/storage/kv (validated MMKV), @/lib/storage/secure (secrets), @/lib/storage/database (encrypted SQLite) or PowerSync in @/lib/sync.",
 };
 
 const SYNC_INTERNALS: RestrictedPattern = {
@@ -237,7 +242,10 @@ const coreConfig = defineConfig([
     {
         files: ["**/*.{ts,tsx}"],
         rules: Object.fromEntries(
-            HOOKS_OWNED_BY_REACT_HOOKS.map((rule) => [`@eslint-react/${rule}`, "off"]),
+            HOOKS_OWNED_BY_REACT_HOOKS.map((rule) => [
+                `@eslint-react/${rule}`,
+                "off",
+            ]),
         ),
     },
     reactHooks.configs.flat["recommended-latest"],
